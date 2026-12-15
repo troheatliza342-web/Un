@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}ផ្ទាំងគ្រប់គ្រង | BBU Student Directory{% endblock %}
+{% block page_heading %}ផ្ទាំងគ្រប់គ្រង (Dashboard){% endblock %}
+{% block page_sub %}សង្ខេបព័ត៌មាននិស្សិត • BBU Student Directory{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="glass-card" style="border-left: 6px solid #fb923c;">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-2">
+                <i class="fa-solid fa-water me-1"></i> Sea Glass Edition
+            </span>
+            <h2 class="fw-bold text-dark mb-3">
+                សូមស្វាគមន៍មកកាន់ប្រព័ន្ធគ្រប់គ្រងព័ត៌មាននិស្សិត
+            </h2>
+            <p class="text-muted mb-4">
+                ប្រព័ន្ធគ្រប់គ្រងទិន្នន័យនិស្សិតដោយ Python &amp; Django Web Framework
+                សម្រាប់មើលព័ត៌មាន និងគ្រប់គ្រងទិន្នន័យដែលនាំចូលពី CSV។
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'student_list' %}" class="btn btn-primary px-4 py-2 shadow-sm rounded-3">
+                    <i class="fa-solid fa-list-check me-2"></i> មើលបញ្ជីព័ត៌មាននិស្សិត
+                </a>
+                <button class="btn btn-outline-primary px-4 py-2 rounded-3" onclick="window.print()">
+                    <i class="fa-solid fa-print me-2"></i> បោះពុម្ពរបាយការណ៍
+                </button>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center">
+            <div class="p-4 rounded-4" style="background: linear-gradient(135deg, rgba(15,118,110,.10), rgba(20,184,166,.14)); border:1px solid rgba(15,118,110,.18);">
+                <i class="fa-solid fa-database fa-3x text-primary mb-3"></i>
+                <h6 class="text-secondary mb-1">ស្ថានភាពទិន្នន័យក្នុង Database</h6>
+                <h2 class="display-5 fw-bold text-primary mb-0">
+                    {{ total_students|default:0|intcomma }}
+                </h2>
+                <span class="text-muted small">ចំនួននិស្សិតសរុបកត់ត្រា</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stat cards -->
+<div class="row g-4 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="glass-card h-100 mb-0">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3" style="background: rgba(15,118,110,.12); color:#0f766e;">
+                    <i class="fa-solid fa-user-graduate fa-2x"></i>
+                </div>
+                <div>
+                    <span class="text-muted small d-block">និស្សិតសរុប</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_students|default:0|intcomma }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="glass-card h-100 mb-0">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3" style="background: rgba(34,211,238,.15); color:#0891b2;">
+                    <i class="fa-solid fa-mars fa-2x"></i>
+                </div>
+                <div>
+                    <span class="text-muted small d-block">និស្សិតប្រុស</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ male_count|default:0|intcomma }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="glass-card h-100 mb-0">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3" style="background: rgba(244,63,94,.13); color:#e11d48;">
+                    <i class="fa-solid fa-venus fa-2x"></i>
+                </div>
+                <div>
+                    <span class="text-muted small d-block">និស្សិតស្រី</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ female_count|default:0|intcomma }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <div class="glass-card h-100 mb-0">
+            <div class="d-flex align-items-center">
+                <div class="rounded-3 p-3 me-3" style="background: rgba(251,146,60,.16); color:#ea580c;">
+                    <i class="fa-solid fa-star fa-2x"></i>
+                </div>
+                <div>
+                    <span class="text-muted small d-block">GPA មធ្យម</span>
+                    <h3 class="fw-bold text-dark mb-0">{{ avg_gpa|floatformat:2|default:"—" }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4" id="reports">
+    <!-- Top majors -->
+    <div class="col-lg-7">
+        <div class="glass-card h-100 mb-0">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="fw-bold text-dark mb-0">
+                    <i class="fa-solid fa-chart-simple text-primary me-2"></i> ជំនាញពេញនិយម
+                </h5>
+                <span class="badge bg-primary-subtle text-primary rounded-pill">Top Majors</span>
+            </div>
+            {% for m in top_majors %}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-medium text-dark">{{ m.major|default:"មិនបានកំណត់" }}</span>
+                    <span class="text-muted">{{ m.count|intcomma }} នាក់</span>
+                </div>
+                <div class="progress" style="height: 8px; border-radius: 8px; background: rgba(15,118,110,.10);">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: {% if total_students %}{% widthratio m.count total_students 100 %}{% else %}0{% endif %}%;
+                                background: linear-gradient(90deg, #14b8a6, #0f766e);"
+                         aria-valuenow="{{ m.count }}" aria-valuemin="0" aria-valuemax="{{ total_students }}">
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">មិនទាន់មានទិន្នន័យជំនាញនៅឡើយទេ។</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- GPA distribution -->
+    <div class="col-lg-5">
+        <div class="glass-card h-100 mb-0">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="fa-solid fa-scale-balanced text-primary me-2"></i> ការចែកចាយ GPA
+            </h5>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-success rounded-pill px-3 py-2">ល្អប្រសើរ ≥ 3.5</span>
+                <strong class="text-dark">{{ gpa_dist.excellent|default:0|intcomma }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary rounded-pill px-3 py-2">ល្អ 3.0 – 3.49</span>
+                <strong class="text-dark">{{ gpa_dist.good|default:0|intcomma }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">មធ្យម 2.0 – 2.99</span>
+                <strong class="text-dark">{{ gpa_dist.average|default:0|intcomma }}</strong>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="badge bg-secondary rounded-pill px-3 py-2">ទាប &lt; 2.0</span>
+                <strong class="text-dark">{{ gpa_dist.low|default:0|intcomma }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent students -->
+<div class="glass-card-flat">
+    <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+        <h5 class="fw-bold text-dark mb-0">
+            <i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> និស្សិតថ្មីៗ
+        </h5>
+        <a href="{% url 'student_list' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+            មើលទាំងអស់ <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr class="text-secondary small text-uppercase">
+                    <th class="py-3 ps-3">អត្តលេខ</th>
+                    <th class="py-3">ឈ្មោះខ្មែរ</th>
+                    <th class="py-3">ជំនាញ</th>
+                    <th class="text-center py-3">GPA</th>
+                    <th class="py-3 pe-3">ខេត្ត</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in recent_students %}
+                <tr>
+                    <td class="ps-3">
+                        <span class="badge bg-secondary-subtle text-secondary font-monospace px-2 py-1">
+                            {{ s.student_id }}
+                        </span>
+                    </td>
+                    <td class="fw-bold text-dark">{{ s.khmer_name }}</td>
+                    <td>
+                        <span class="badge bg-primary-subtle text-primary fw-medium px-2 py-1">{{ s.major }}</span>
+                    </td>
+                    <td class="text-center">
+                        {% if s.gpa is not None %}
+                            {% if s.gpa >= 3.5 %}
+                                <span class="badge bg-success px-2 py-1">{{ s.gpa }}</span>
+                            {% elif s.gpa >= 3.0 %}
+                                <span class="badge bg-primary px-2 py-1">{{ s.gpa }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark px-2 py-1">{{ s.gpa }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge bg-secondary px-2 py-1">N/A</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-3 text-muted small">
+                        <i class="fa-solid fa-location-dot me-1"></i> {{ s.city|default:"—" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5">
+                        <i class="fa-solid fa-inbox fa-3x text-muted mb-3 d-block"></i>
+                        <h6 class="text-secondary fw-bold mb-1">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</h6>
+                        <p class="text-muted small mb-0">
+                            សូមដំណើរការ Script នាំចូលទិន្នន័យពី <code class="text-primary">students.csv</code>។
+                        </p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
